@@ -1,0 +1,28 @@
+{
+  "rewrites": [
+    {
+      "source": "/((?!api/|content/|assets/|sw\\.js|workbox-|manifest\\.webmanifest|apple-touch-icon\\.png|pwa-|favicon\\.svg).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/api/(index|day/.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=60, stale-while-revalidate=300"
+        }
+      ]
+    },
+    {
+      "source": "/api/image/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    }
+  ]
+}

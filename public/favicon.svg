@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#1D4E5F"/>
+  <rect x="44" y="44" width="424" height="424" rx="80" fill="none" stroke="#F6F1E6" stroke-opacity="0.24" stroke-width="6"/>
+  <path d="M128 164c44 0 88 12 128 36 40-24 84-36 128-36v196c-44 0-88 12-128 36-40-24-84-36-128-36V164z" fill="#FAF8F4"/>
+  <path d="M256 200v196" stroke="#1D4E5F" stroke-width="10" stroke-linecap="round"/>
+  <line x1="160" y1="224" x2="226" y2="236" stroke="#1D4E5F" stroke-width="12" stroke-linecap="round" stroke-opacity="0.72"/>
+  <line x1="160" y1="268" x2="226" y2="280" stroke="#1D4E5F" stroke-width="12" stroke-linecap="round" stroke-opacity="0.5"/>
+  <line x1="160" y1="312" x2="214" y2="322" stroke="#1D4E5F" stroke-width="12" stroke-linecap="round" stroke-opacity="0.5"/>
+  <line x1="286" y1="236" x2="352" y2="224" stroke="#D99B26" stroke-width="14" stroke-linecap="round"/>
+  <line x1="286" y1="280" x2="352" y2="268" stroke="#1D4E5F" stroke-width="12" stroke-linecap="round" stroke-opacity="0.5"/>
+  <line x1="286" y1="322" x2="340" y2="312" stroke="#1D4E5F" stroke-width="12" stroke-linecap="round" stroke-opacity="0.5"/>
+</svg>
