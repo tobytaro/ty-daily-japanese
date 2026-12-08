@@ -222,6 +222,36 @@ a {
   color: #b43c2f;
 }
 
+.pull-region {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.pull-status {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  height: 0;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.pull-status.is-error {
+  align-items: center;
+  height: auto;
+  min-height: 36px;
+  padding: 8px calc(18px + var(--safe-right)) 4px calc(18px + var(--safe-left));
+  color: #b43c2f;
+}
+
+.pull-status-label {
+  padding-bottom: 6px;
+}
+
 .primary-btn {
   display: inline-flex;
   align-items: center;
