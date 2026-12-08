@@ -6,12 +6,21 @@ import { PullToRefresh } from './components/PullToRefresh';
 import { fetchContentIndex, fetchDayContent } from './lib/content';
 import { planRefreshUpdate, targetDateFor } from './lib/pullRefresh';
 import { parseRoute, routeToPath, type AppRoute } from './lib/router';
+import {
+  FONT_SIZE_STORAGE_KEY,
+  applyFontSize,
+  getStoredFontSize,
+  parseFontSize,
+  setStoredFontSize,
+  type FontSize,
+} from './lib/storage';
 import type { DayContent, DayIndexEntry } from './types/content';
 
 export function App() {
   const [route, setRoute] = useState<AppRoute>(() =>
     parseRoute(window.location.pathname),
   );
+  const [fontSize, setFontSize] = useState<FontSize>(() => getStoredFontSize());
   const [days, setDays] = useState<DayIndexEntry[]>([]);
   const [indexLoading, setIndexLoading] = useState(true);
   const [indexError, setIndexError] = useState<string | null>(null);
@@ -200,6 +209,25 @@ export function App() {
     };
   }, [targetDate]);
 
+  const handleFontSizeChange = useCallback((nextSize: FontSize) => {
+    setFontSize(nextSize);
+    setStoredFontSize(nextSize);
+    applyFontSize(nextSize);
+  }, []);
+
+  useEffect(() => {
+    applyFontSize(fontSize);
+  }, [fontSize]);
+
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== FONT_SIZE_STORAGE_KEY) return;
+      setFontSize(parseFontSize(event.newValue));
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
   useEffect(() => {
     if (route.kind === 'archive') {
       document.title = 'Archive — T.Y.’s Daily Japanese';
@@ -262,7 +290,12 @@ export function App() {
 
   return (
     <div className="app-root">
-      <Header route={route} onNavigate={navigate} />
+      <Header
+        route={route}
+        fontSize={fontSize}
+        onNavigate={navigate}
+        onFontSizeChange={handleFontSizeChange}
+      />
       <PullToRefresh
         refreshing={refreshing}
         error={refreshError}
