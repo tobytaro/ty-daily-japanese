@@ -28,7 +28,11 @@
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
+  --safe-x: max(var(--safe-left), var(--safe-right));
+  --pane-edge: 24px;
+  --pane-pad-x: calc(var(--pane-edge) + var(--safe-x));
   --fold-gap: clamp(32px, 5vw, 56px);
+  --pane-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -189,6 +193,7 @@ a {
 .reader-main,
 .archive-main,
 .status-main {
+  width: 100%;
   max-width: 680px;
   margin: 0 auto;
   padding: 24px calc(18px + var(--safe-right)) 24px calc(18px + var(--safe-left));
@@ -220,6 +225,36 @@ a {
 
 .status-message.is-error {
   color: #b43c2f;
+}
+
+.pull-region {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.pull-status {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  height: 0;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.pull-status.is-error {
+  align-items: center;
+  height: auto;
+  min-height: 36px;
+  padding: 8px calc(18px + var(--safe-right)) 4px calc(18px + var(--safe-left));
+  color: #b43c2f;
+}
+
+.pull-status-label {
+  padding-bottom: 6px;
 }
 
 .primary-btn {
@@ -1133,63 +1168,64 @@ a {
   }
 }
 
-/* Wide inner display (~951px landscape & tablets/desktop): two-pane layout clear of the center crease */
-@media (min-width: 820px) {
+/* Wide inner display (~951px landscape & tablets/desktop) or dual-segment foldable:
+   symmetric horizontal safe insets keep both panes equal width and centered on the crease */
+@media (min-width: 820px), (min-width: 680px) and (horizontal-viewport-segments: 2) {
+  .site-header {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .player-dock,
+  .player-dock.is-collapsed {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
   .site-header-inner,
   .reader-main,
   .archive-main,
   .status-main,
   .player-inner {
+    width: 100%;
     max-width: 1120px;
+    padding-left: var(--pane-pad-x);
+    padding-right: var(--pane-pad-x);
   }
 
-  .reader-main,
-  .archive-main,
-  .status-main {
-    padding-left: calc(24px + var(--safe-left));
-    padding-right: calc(24px + var(--safe-right));
-  }
-
-  .site-header-inner {
-    padding-left: 24px;
-    padding-right: 24px;
-  }
-
-  .player-dock {
-    padding-left: calc(24px + var(--safe-left));
-    padding-right: calc(24px + var(--safe-right));
-  }
-
-  .player-dock.is-collapsed {
-    padding-left: calc(24px + var(--safe-left));
-    padding-right: calc(24px + var(--safe-right));
+  .pull-status.is-error {
+    padding-left: var(--pane-pad-x);
+    padding-right: var(--pane-pad-x);
   }
 
   .edition-header {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: var(--pane-columns);
     column-gap: var(--fold-gap);
     align-items: start;
   }
 
   .edition-intro {
     grid-column: 1;
+    min-width: 0;
   }
 
   .article-jump-nav {
     grid-column: 2;
+    min-width: 0;
     margin-top: 0;
   }
 
   .article-card {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: var(--pane-columns);
     column-gap: var(--fold-gap);
     align-items: start;
   }
 
   .article-reading-pane {
     grid-column: 1;
+    min-width: 0;
   }
 
   .article-body {
@@ -1199,12 +1235,13 @@ a {
 
   .article-study-pane {
     grid-column: 2;
+    min-width: 0;
     margin-top: 0;
   }
 
   .edition-footer {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: var(--pane-columns);
     column-gap: var(--fold-gap);
     align-items: start;
     margin-top: 32px;
@@ -1212,11 +1249,13 @@ a {
 
   .edition-footer .sources-section {
     grid-column: 1;
+    min-width: 0;
     margin-top: 0;
   }
 
   .edition-footer .edition-notes {
     grid-column: 2;
+    min-width: 0;
     margin-top: 0;
   }
 
@@ -1226,14 +1265,18 @@ a {
 
   .archive-list {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: var(--pane-columns);
     column-gap: var(--fold-gap);
     row-gap: 16px;
   }
 
+  .archive-item {
+    min-width: 0;
+  }
+
   .player-compact-bar {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: var(--pane-columns);
     column-gap: var(--fold-gap);
     align-items: center;
   }
@@ -1249,7 +1292,7 @@ a {
 
   .player-expanded-body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: var(--pane-columns);
     column-gap: var(--fold-gap);
     row-gap: 8px;
     align-items: center;
@@ -1286,13 +1329,31 @@ a {
   }
 }
 
-/* Optional progressive enhancement: align fold gap to physical hinge when Viewport Segments API is enabled */
-@media (horizontal-viewport-segments: 2) {
+/* Pin dual-pane columns directly to the physical hinge when Viewport Segments API is enabled */
+@media (min-width: 680px) and (horizontal-viewport-segments: 2) {
   :root {
-    --fold-gap: max(
-      32px,
+    --fold-clearance: clamp(32px, 4vw, 48px);
+    --fold-hinge: max(
+      0px,
       calc(env(viewport-segment-left 1 0, 0px) - env(viewport-segment-right 0 0, 0px))
     );
+    --fold-gap: calc(var(--fold-hinge) + var(--fold-clearance));
+    --fold-left-track: calc(
+      env(viewport-segment-right 0 0, 50vw) - var(--pane-pad-x) - var(--fold-clearance) / 2
+    );
+    --pane-columns: minmax(0, var(--fold-left-track)) minmax(0, 1fr);
+  }
+
+  .site-header-inner,
+  .reader-main,
+  .archive-main,
+  .status-main,
+  .player-inner {
+    max-width: none;
+  }
+
+  .archive-header {
+    max-width: var(--fold-left-track);
   }
 }
 

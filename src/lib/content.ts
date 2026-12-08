@@ -6,21 +6,89 @@ import type {
   Sentence,
 } from '../types/content';
 
-export async function fetchContentIndex(): Promise<ContentIndex> {
-  const res = await fetch('/api/index', { cache: 'no-cache' });
-  if (!res.ok) {
-    throw new Error(`Could not load reading index (${res.status})`);
-  }
-  return (await res.json()) as ContentIndex;
+const API_RUNTIME_CACHE = 'daily-japanese-api-v1';
+
+export function freshApiUrl(path: string, stamp: number): string {
+  const join = path.includes('?') ? '&' : '?';
+  return `${path}${join}refresh=${stamp}`;
 }
 
-export async function fetchDayContent(date: string): Promise<DayContent> {
-  const safeDate = encodeURIComponent(date);
-  const res = await fetch(`/api/day/${safeDate}`, { cache: 'no-cache' });
-  if (!res.ok) {
-    throw new Error(`Could not load reading for ${date} (${res.status})`);
+async function rememberFreshResponse(pathname: string, payload: unknown): Promise<void> {
+  if (typeof caches === 'undefined') return;
+  try {
+    const names = await caches.keys();
+    await Promise.all(
+      names
+        .filter((name) => name.includes('daily-japanese-api'))
+        .map(async (name) => {
+          const cache = await caches.open(name);
+          const keys = await cache.keys();
+          await Promise.all(
+            keys.map(async (request) => {
+              const url = new URL(request.url);
+              if (url.pathname === pathname) {
+                await cache.delete(request);
+              }
+            }),
+          );
+        }),
+    );
+
+    const cache = await caches.open(API_RUNTIME_CACHE);
+    await cache.put(
+      pathname,
+      new Response(JSON.stringify(payload), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-cache',
+        },
+      }),
+    );
+  } catch {
+    // The screen already has the network payload if Cache Storage is unavailable.
   }
-  return (await res.json()) as DayContent;
+}
+
+async function fetchJson<T>(pathname: string, fresh: boolean): Promise<T> {
+  const url = fresh ? freshApiUrl(pathname, Date.now()) : pathname;
+  const res = await fetch(url, { cache: fresh ? 'reload' : 'no-cache' });
+  if (!res.ok) {
+    return Promise.reject(res);
+  }
+  const data = (await res.json()) as T;
+  if (fresh) {
+    await rememberFreshResponse(pathname, data);
+  }
+  return data;
+}
+
+export async function fetchContentIndex(options?: { fresh?: boolean }): Promise<ContentIndex> {
+  try {
+    return await fetchJson<ContentIndex>('/api/index', options?.fresh === true);
+  } catch (err) {
+    const status = err instanceof Response ? err.status : null;
+    throw new Error(
+      status ? `Could not load reading index (${status})` : 'Could not load reading index.',
+    );
+  }
+}
+
+export async function fetchDayContent(
+  date: string,
+  options?: { fresh?: boolean },
+): Promise<DayContent> {
+  const pathname = `/api/day/${encodeURIComponent(date)}`;
+  try {
+    return await fetchJson<DayContent>(pathname, options?.fresh === true);
+  } catch (err) {
+    const status = err instanceof Response ? err.status : null;
+    throw new Error(
+      status
+        ? `Could not load reading for ${date} (${status})`
+        : `Could not load reading for ${date}.`,
+    );
+  }
 }
 
 export function resolveArticleAudioUrl(

@@ -39,6 +39,24 @@ export function sendMethodNotAllowed(
   sendJson(res, 405, { error: 'Method not allowed.' }, NO_STORE_CACHE_CONTROL);
 }
 
+export function jsonCacheControl(req: ApiRequest, res: ApiResponse): string {
+  if (!requestWantsFreshData(req)) return JSON_CACHE_CONTROL;
+  res.setHeader('CDN-Cache-Control', 'no-store');
+  res.setHeader('Vercel-CDN-Cache-Control', 'no-store');
+  return NO_STORE_CACHE_CONTROL;
+}
+
+export function requestWantsFreshData(req: ApiRequest): boolean {
+  if (getQueryParam(req, 'refresh')) return true;
+  try {
+    const parsed = new URL(req.url ?? '/', 'http://localhost');
+    const refresh = parsed.searchParams.get('refresh');
+    return refresh !== null && refresh.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 export function getQueryParam(req: ApiRequest, key: string): string | null {
   const raw = req.query?.[key];
   if (typeof raw === 'string' && raw.length > 0) {

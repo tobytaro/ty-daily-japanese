@@ -7,10 +7,11 @@ import {
   resolveDayJsonFile,
 } from '../_lib/drive.js';
 import {
-  JSON_CACHE_CONTROL,
   NO_STORE_CACHE_CONTROL,
   getPathnameSegments,
   getQueryParam,
+  jsonCacheControl,
+  requestWantsFreshData,
   sendJson,
   sendMethodNotAllowed,
   type ApiRequest,
@@ -50,12 +51,15 @@ export default async function handler(
   }
 
   try {
+    const fresh = requestWantsFreshData(req);
     const data = await downloadDriveJson<unknown>(
-      (bypassCache) => resolveDayJsonFile(date, bypassCache),
+      fresh
+        ? async () => resolveDayJsonFile(date, true)
+        : (bypassCache) => resolveDayJsonFile(date, bypassCache),
       `Reading edition for ${date} was not found.`,
     );
 
-    sendJson(res, 200, data, JSON_CACHE_CONTROL, req.method === 'HEAD');
+    sendJson(res, 200, data, jsonCacheControl(req, res), req.method === 'HEAD');
   } catch (err) {
     if (err instanceof DriveNotFoundError) {
       sendJson(res, 404, { error: err.message }, NO_STORE_CACHE_CONTROL);
