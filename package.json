@@ -9,7 +9,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit",
-    "test": "node --experimental-strip-types --test src/lib/pullRefresh.test.ts api/_lib/freshRequest.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/pullRefresh.test.ts src/lib/fontSize.test.ts api/_lib/freshRequest.test.ts"
   },
   "dependencies": {
     "react": "^19.1.0",

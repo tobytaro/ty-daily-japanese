@@ -33,6 +33,36 @@
   --pane-pad-x: calc(var(--pane-edge) + var(--safe-x));
   --fold-gap: clamp(32px, 5vw, 56px);
   --pane-columns: minmax(0, 1fr) minmax(0, 1fr);
+  --reader-body-size: 1.3rem;
+  --reader-body-line-height: 2.3;
+  --reader-translation-size: 0.94rem;
+  --reader-vocab-word-size: 1.02rem;
+  --reader-vocab-reading-size: 0.86rem;
+  --reader-vocab-meaning-size: 0.94rem;
+  --reader-grammar-form-size: 1rem;
+  --reader-grammar-text-size: 0.94rem;
+}
+
+:root[data-font-size='small'] {
+  --reader-body-size: 1.125rem;
+  --reader-body-line-height: 2.2;
+  --reader-translation-size: 0.86rem;
+  --reader-vocab-word-size: 0.94rem;
+  --reader-vocab-reading-size: 0.8rem;
+  --reader-vocab-meaning-size: 0.86rem;
+  --reader-grammar-form-size: 0.92rem;
+  --reader-grammar-text-size: 0.86rem;
+}
+
+:root[data-font-size='large'] {
+  --reader-body-size: 1.48rem;
+  --reader-body-line-height: 2.35;
+  --reader-translation-size: 1.04rem;
+  --reader-vocab-word-size: 1.12rem;
+  --reader-vocab-reading-size: 0.94rem;
+  --reader-vocab-meaning-size: 1.04rem;
+  --reader-grammar-form-size: 1.1rem;
+  --reader-grammar-text-size: 1.04rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -153,6 +183,59 @@ a {
   font-size: 1.05rem;
   font-weight: 700;
   letter-spacing: -0.01em;
+}
+
+.site-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.font-size-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 2px 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.font-size-label {
+  font-family: var(--font-serif);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  padding-right: 4px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.font-size-btn {
+  min-width: 32px;
+  min-height: 36px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.font-size-btn:hover {
+  color: var(--ink);
+}
+
+.font-size-btn.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .site-nav {
@@ -499,8 +582,8 @@ a {
 
 .article-body {
   font-family: var(--font-ja);
-  font-size: 1.3em;
-  line-height: 2.3;
+  font-size: var(--reader-body-size);
+  line-height: var(--reader-body-line-height);
   color: var(--ink);
   line-break: strict;
   overflow-wrap: anywhere;
@@ -539,7 +622,7 @@ a {
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   background: var(--surface-subtle);
   font-family: var(--font-zh);
-  font-size: 0.94rem;
+  font-size: var(--reader-translation-size);
   line-height: 1.7;
   color: var(--ink-secondary);
 }
@@ -627,12 +710,12 @@ a {
   gap: 8px;
   font-family: var(--font-ja);
   font-weight: 700;
-  font-size: 1.02rem;
+  font-size: var(--reader-vocab-word-size);
   color: var(--ink);
 }
 
 .vocab-reading {
-  font-size: 0.86rem;
+  font-size: var(--reader-vocab-reading-size);
   font-weight: 500;
   color: var(--accent);
 }
@@ -640,7 +723,7 @@ a {
 .vocab-meaning {
   margin: 0;
   font-family: var(--font-zh);
-  font-size: 0.94rem;
+  font-size: var(--reader-vocab-meaning-size);
   line-height: 1.58;
   color: var(--ink-secondary);
 }
@@ -648,14 +731,14 @@ a {
 .grammar-form {
   font-family: var(--font-ja);
   font-weight: 700;
-  font-size: 1rem;
+  font-size: var(--reader-grammar-form-size);
   color: var(--accent);
 }
 
 .grammar-explanation {
   margin: 0;
   font-family: var(--font-zh);
-  font-size: 0.94rem;
+  font-size: var(--reader-grammar-text-size);
   line-height: 1.6;
   color: var(--ink-secondary);
 }
@@ -667,7 +750,7 @@ a {
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   background: var(--surface-subtle);
   font-family: var(--font-ja);
-  font-size: 0.94rem;
+  font-size: var(--reader-grammar-text-size);
   line-height: 1.65;
   color: var(--ink);
 }
@@ -1109,10 +1192,61 @@ a {
   color: var(--ink-secondary);
 }
 
+/* Compact header so brand badge, text-size control, and nav fit cleanly on one row */
+@media (max-width: 480px) {
+  .brand-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
 /* Narrow phone adjustments (~360px–440px, including outer portrait ~382px and split ~385px) */
 @media (max-width: 440px) {
+  :root {
+    --reader-body-size: 1.25rem;
+    --reader-body-line-height: 2.25;
+  }
+
+  :root[data-font-size='small'] {
+    --reader-body-size: 1.08rem;
+    --reader-body-line-height: 2.18;
+  }
+
+  :root[data-font-size='large'] {
+    --reader-body-size: 1.42rem;
+    --reader-body-line-height: 2.3;
+  }
+
   .site-header-inner {
     padding: 8px 14px;
+    gap: 8px;
+  }
+
+  .site-header-actions {
+    gap: 6px;
+  }
+
+  .font-size-control {
+    padding-left: 7px;
+  }
+
+  .font-size-btn {
+    min-width: 28px;
+    min-height: 34px;
+    padding: 0 6px;
+    font-size: 0.78rem;
+  }
+
+  .nav-link {
+    padding: 0 10px;
+    font-size: 0.875rem;
   }
 
   .reader-main,
@@ -1128,11 +1262,6 @@ a {
 
   .reader-shell.is-player-expanded .reader-main {
     padding-bottom: calc(255px + var(--safe-bottom));
-  }
-
-  .article-body {
-    font-size: 1.25em;
-    line-height: 2.25;
   }
 
   .player-dock {
@@ -1171,6 +1300,21 @@ a {
 /* Wide inner display (~951px landscape & tablets/desktop) or dual-segment foldable:
    symmetric horizontal safe insets keep both panes equal width and centered on the crease */
 @media (min-width: 820px), (min-width: 680px) and (horizontal-viewport-segments: 2) {
+  :root {
+    --reader-body-size: 1.28rem;
+    --reader-body-line-height: 2.28;
+  }
+
+  :root[data-font-size='small'] {
+    --reader-body-size: 1.1rem;
+    --reader-body-line-height: 2.2;
+  }
+
+  :root[data-font-size='large'] {
+    --reader-body-size: 1.46rem;
+    --reader-body-line-height: 2.34;
+  }
+
   .site-header {
     padding-left: 0;
     padding-right: 0;
@@ -1191,6 +1335,27 @@ a {
     max-width: 1120px;
     padding-left: var(--pane-pad-x);
     padding-right: var(--pane-pad-x);
+  }
+
+  .site-header-inner {
+    display: grid;
+    grid-template-columns: var(--pane-columns);
+    column-gap: var(--fold-gap);
+    align-items: center;
+  }
+
+  .brand-link {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .site-header-actions {
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  .nav-link {
+    padding: 0 12px;
   }
 
   .pull-status.is-error {
@@ -1226,11 +1391,6 @@ a {
   .article-reading-pane {
     grid-column: 1;
     min-width: 0;
-  }
-
-  .article-body {
-    font-size: 1.28em;
-    line-height: 2.28;
   }
 
   .article-study-pane {
@@ -1449,6 +1609,10 @@ a {
   }
 
   .speed-btn {
+    min-height: 32px;
+  }
+
+  .font-size-btn {
     min-height: 32px;
   }
 }
